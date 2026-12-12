@@ -1,0 +1,30 @@
+{
+  "manifest_version": "0.2",
+  "name": "trading212-mcp",
+  "version": "1.0.0",
+  "description": "Trading212 MCP",
+  "author": {
+    "name": "script47",
+    "url": "https://github.com/script47"
+  },
+  "homepage": "https://github.com/script47/trading212-mcp",
+  "documentation": "https://github.com/Script47/trading212-mcp/blob/master/README.md",
+  "support": "https://github.com/Script47/trading212-mcp/issues",
+  "server": {
+    "type": "binary",
+    "entry_point": "trading212-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/trading212-mcp.exe",
+      "args": [],
+      "env": {}
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32"]
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Script47/trading212-mcp"
+  }
+}

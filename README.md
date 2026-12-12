@@ -1,1 +1,3 @@
-# trading212-mcp
+# Trading 212 MCP
+
+- [License](./LICENSE.md)
