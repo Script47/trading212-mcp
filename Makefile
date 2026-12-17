@@ -14,7 +14,7 @@ bundle:
 	powershell -NoProfile -Command "$$manifest = Get-Content './manifest.json' -Raw | ConvertFrom-Json; $$manifest.version = '$(VERSION)'; $$manifest | ConvertTo-Json -Depth 10 | Set-Content './dist/manifest.json'"
 
 	$(MCPB) validate ./dist/manifest.json
-	$(MCPB) pack ./dist ./dist/trading212.mcpb
+	$(MCPB) pack ./dist ./dist/trading212-mcp.mcpb
 
 #  	signing breaks uploads to Claude: https://github.com/modelcontextprotocol/mcpb/issues/194 and while fix
 #   has been merged https://github.com/modelcontextprotocol/mcpb/pull/204 no release has been created	

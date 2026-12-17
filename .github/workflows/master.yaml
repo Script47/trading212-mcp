@@ -60,5 +60,4 @@ jobs:
           assets: |
             - path: dist/trading212-mcp.exe
               label: Windows AMD64 binary
-            - path: dist/trading212.mcpb
-              label: MCPB
+            - path: dist/trading212-mcp.mcpb
