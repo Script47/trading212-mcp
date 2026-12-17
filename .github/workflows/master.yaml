@@ -1,0 +1,64 @@
+on:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: master
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 'lts/*'
+  GO_VERSION: '1.27'
+
+jobs:
+  deploy:
+    runs-on: windows-latest
+    permissions:
+      contents: write # to be able to publish a GitHub release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the release action reads the earlier tags and commits
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{env.NODE_VERSION}}
+          
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{env.GO_VERSION}}
+
+      - name: next version
+        id: next
+        uses: script47/github-actions/release@master
+        with:
+          dry-run: true
+
+      - name: lint
+        run: make lint
+
+      - name: test
+        run: make test
+
+      - name: build
+        shell: bash
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: make build VERSION="${VERSION:-dev}"
+
+      - name: bundle
+        shell: bash
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: make bundle VERSION="${VERSION:-dev}"
+
+      - name: release
+        uses: script47/github-actions/release@master
+        with:
+          assets: |
+            - path: dist/trading212-mcp.exe
+              label: Windows AMD64 binary
+            - path: dist/trading212.mcpb
+              label: MCPB

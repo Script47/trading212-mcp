@@ -30,5 +30,11 @@ go.work.sum
 .env
 
 # Editor/IDE
-# .idea/
+.idea/
 # .vscode/
+
+# Build output
+dist/
+
+# Node packages
+node_modules/
