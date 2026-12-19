@@ -4,6 +4,7 @@ import (
 	"log"
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/order"
+	"trading212-mcp/internal/portfolio"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/script47/mcpkit"
@@ -25,7 +26,9 @@ func main() {
 
 		Tools: []mcpkit.Registrar{
 			config.Configure,
+			portfolio.Get,
 			order.PlaceMarket,
+			order.CancelPending,
 		},
 	}
 
