@@ -12,8 +12,8 @@ github.com/modelcontextprotocol/go-sdk v1.9.1 h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUp
 github.com/modelcontextprotocol/go-sdk v1.9.1/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/script47/mcpkit v1.1.0 h1:1AcK8FZkf71oFKlyJKLIcvarmd+NWBh8mDQljY4PydI=
-github.com/script47/mcpkit v1.1.0/go.mod h1:34Z9ToJKmSGly0dC4+XPQkkk0kB6W/uWlzT1DcWy9Vo=
+github.com/script47/mcpkit v1.4.0 h1:gwxK6fiPsFvHuCwvi3NJJKMDuh4+R+RPgFVgzDuDbH4=
+github.com/script47/mcpkit v1.4.0/go.mod h1:NBtzbBpcMLJLNZXchw9tS7s9ExY++GKq1jz/KFS4nws=
 github.com/segmentio/asm v1.2.1 h1:DTNbBqs57ioxAD4PrArqftgypG4/qNpXoJx8TVXxPR0=
 github.com/segmentio/asm v1.2.1/go.mod h1:BqMnlJP91P8d+4ibuonYZw9mfnzI9HfxselHZr5aAcs=
 github.com/segmentio/encoding v0.5.4 h1:OW1VRern8Nw6ITAtwSZ7Idrl3MXCFwXHPgqESYfvNt0=

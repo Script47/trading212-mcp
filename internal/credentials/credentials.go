@@ -15,6 +15,7 @@ type Credential struct {
 func Get(name string) (Credential, error) {
 	creds, err := wincred.GetGenericCredential(name)
 
+	// ErrElementNotFound to find specific error and anything else generic
 	if err != nil {
 		return Credential{}, fmt.Errorf(
 			"failed to get credentials: %w",

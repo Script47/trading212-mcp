@@ -4,71 +4,129 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/script47/mcpkit"
+	"github.com/script47/mcpkit/elicit"
+)
+
+const (
+	configureToolName = "configure"
 )
 
 type configureInput struct {
 }
 
+type configureAnswer struct {
+	Configuration
+	SpendLimitAmount float64 `json:"spend_limit_amount"`
+}
+
 var (
 	Configure = mcpkit.Tool[configureInput, *Configuration]{
 		Def: &mcp.Tool{
-			Name:        "configure",
+			Name:        configureToolName,
 			Description: "Allow the user to set app config via elicitation.",
 		},
 		Handler: func(ctx context.Context, req *mcp.CallToolRequest, input configureInput) (*mcp.CallToolResult, *Configuration, error) {
-			configureResponse := req.Params.InputResponses["configure"]
+			cfg, err := Load()
 
-			if configureResponse == nil {
-				return &mcp.CallToolResult{
-					InputRequests: mcp.InputRequestMap{
-						"configure": &mcp.ElicitParams{
-							Mode:    "form",
-							Message: "Enter the maximum spend limit.",
-							RequestedSchema: map[string]any{
-								"type": "object",
-								"properties": map[string]any{
-									"spend_limit": map[string]any{
-										"type":        "number",
-										"title":       "Spend Limit",
-										"description": "The maximum spend limit.",
-										"minimum":     1,
-									},
+			if err != nil {
+				if errors.Is(err, ErrNotConfigured) {
+					cfg = New()
+				} else {
+					return nil, nil, fmt.Errorf("Configure: %w", err)
+				}
+			}
+
+			form := elicit.Form{
+				ID:      "configure",
+				Message: "Configure your trading settings",
+				Fields: []elicit.Field{
+					{
+						Name: "account",
+						Def: elicit.Select{
+							Title:       "Account",
+							Description: "The account to trade with.",
+							Options: []elicit.Option{
+								{
+									Label: "Demo",
+									Value: accountDemo,
 								},
-								"required": []string{"spend_limit"},
 							},
+							Default: accountDemo,
 						},
+						Required: true,
 					},
+					{
+						Name: "spend_limit_amount",
+						Def: elicit.Float{
+							Title:       "Spend Limit",
+							Description: "The maximum spend limit.",
+							Min:         new(1.0),
+							Max:         new(50000.00),
+							Default:     new(float64(cfg.SpendLimitAmount) / 100),
+						},
+						Required: true,
+					},
+					{
+						Name: "spend_limit_enabled",
+						Def: elicit.Boolean{
+							Title:   "Enable Spend Limit",
+							Default: cfg.SpendLimitEnabled,
+						},
+						Required: true,
+					},
+				},
+			}
+
+			configureResponse := req.Params.InputResponses[form.ID]
+
+			// no response so prompt them with the form
+			if configureResponse == nil {
+				ask, err := form.Ask()
+
+				if err != nil {
+					return nil, nil, fmt.Errorf("Configure: %w", err)
+				}
+
+				return &mcp.CallToolResult{
+					InputRequests: ask,
 				}, nil, nil
 			}
 
-			cfg, err := Load()
+			answer, err := form.Answer[configureAnswer](configureResponse)
 
-			if err != nil && !errors.Is(err, ErrNotConfigured) {
-				return nil, nil, fmt.Errorf("failed to load config: %w", err)
-			}
-
-			configureElicitResult, asserted := configureResponse.(*mcp.ElicitResult)
-
-			if !asserted {
-				return nil, cfg, fmt.Errorf("failed to assert to elicitation result")
-			}
-
-			if configureElicitResult.Action != "accept" {
-				return &mcp.CallToolResult{
-					Content: []mcp.Content{
-						&mcp.TextContent{
-							Text: fmt.Sprintf("elicitation expected 'accept' received '%s'", configureElicitResult.Action),
+			if err != nil {
+				if errors.Is(err, elicit.ErrInvalidAnswer) {
+					return &mcp.CallToolResult{
+						Content: []mcp.Content{
+							&mcp.TextContent{
+								Text: err.Error(),
+							},
 						},
-					},
-				}, cfg, nil
+						IsError: true,
+					}, nil, nil
+				} else if errors.Is(err, elicit.ErrUnexpectedAction) {
+					return &mcp.CallToolResult{
+						Content: []mcp.Content{
+							&mcp.TextContent{
+								Text: err.Error(),
+							},
+						},
+						IsError: true,
+					}, nil, nil
+				}
+
+				return nil, nil, fmt.Errorf("Configure: %w", err)
 			}
 
-			cfg.SpendLimit = int(configureElicitResult.Content["spend_limit"].(float64) * 100)
+			cfg.Account = answer.Account
+			cfg.SpendLimitAmount = int(math.Round(answer.SpendLimitAmount * 100))
+			cfg.SpendLimitEnabled = answer.SpendLimitEnabled
 
-			err = save(cfg)
+			err = cfg.Save()
 
 			if err != nil {
 				return nil, cfg, err

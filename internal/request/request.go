@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"time"
 )
@@ -21,6 +20,7 @@ type Config struct {
 	Body      io.Reader
 	Headers   http.Header
 	BasicAuth *BasicAuth
+	Timeout   time.Duration
 }
 
 type HttpError struct {
@@ -35,7 +35,11 @@ func (he HttpError) Error() string {
 func Send[Out any](ctx context.Context, cfg Config) (Out, error) {
 	var out Out
 
-	client := &http.Client{Timeout: time.Second * 5}
+	if cfg.Timeout <= 0 || cfg.Timeout > time.Second*10 {
+		cfg.Timeout = time.Second * 5
+	}
+
+	client := &http.Client{Timeout: cfg.Timeout}
 	req, err := http.NewRequestWithContext(ctx, cfg.Method, cfg.URL, cfg.Body)
 
 	if err != nil {
@@ -61,10 +65,8 @@ func Send[Out any](ctx context.Context, cfg Config) (Out, error) {
 	body, err := io.ReadAll(resp.Body)
 
 	if err != nil {
-		return out, fmt.Errorf("failed to read response body: %w", err)
+		return out, fmt.Errorf("send failed to read response body: %w", err)
 	}
-
-	log.Println(string(body))
 
 	if resp.StatusCode != http.StatusOK {
 		return out, HttpError{
@@ -73,10 +75,12 @@ func Send[Out any](ctx context.Context, cfg Config) (Out, error) {
 		}
 	}
 
-	err = json.Unmarshal(body, &out)
+	if len(body) > 0 {
+		err = json.Unmarshal(body, &out)
 
-	if err != nil {
-		return out, fmt.Errorf("failed to unmarshal response: %w", err)
+		if err != nil {
+			return out, fmt.Errorf("send failed to unmarshal response: %w", err)
+		}
 	}
 
 	return out, nil
