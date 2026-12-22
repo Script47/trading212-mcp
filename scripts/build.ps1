@@ -17,7 +17,7 @@ Push-Location $ProjectDir
 try {
     $env:GOOS = "windows"
     $env:GOARCH = "amd64"
-    $env:CGO_ENABLED = "0"
+    $env:CGO_ENABLED = "1"
 
     go build -trimpath -ldflags="-s -w -X main.version=$Version" `
         -o (Join-Path $OutputDir "trading212-mcp.exe") .

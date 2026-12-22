@@ -64,9 +64,6 @@ var Get = mcpkit.Tool[getInput, *portfolio]{
 		Description: "Get the account summary and positions.",
 	},
 	TransformSchema: func(inputSchema *jsonschema.Schema, outputSchema *jsonschema.Schema) {
-		outputSchema.Type = "object"
-		outputSchema.Types = nil
-
 		positions := outputSchema.Properties["positions"]
 		positions.Type = "array"
 		positions.Types = nil
