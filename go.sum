@@ -14,6 +14,8 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/script47/mcpkit v1.4.0 h1:gwxK6fiPsFvHuCwvi3NJJKMDuh4+R+RPgFVgzDuDbH4=
 github.com/script47/mcpkit v1.4.0/go.mod h1:NBtzbBpcMLJLNZXchw9tS7s9ExY++GKq1jz/KFS4nws=
+github.com/script47/mcpkit v1.4.1 h1:86YvuCvDqGn09iiHW3lxfOLYM3w/v0vDhHNa34qJwnk=
+github.com/script47/mcpkit v1.4.1/go.mod h1:oP8B6jrRCD8el9jYlJcmddV0uHlzrKgl29Sr6dUxVt0=
 github.com/segmentio/asm v1.2.1 h1:DTNbBqs57ioxAD4PrArqftgypG4/qNpXoJx8TVXxPR0=
 github.com/segmentio/asm v1.2.1/go.mod h1:BqMnlJP91P8d+4ibuonYZw9mfnzI9HfxselHZr5aAcs=
 github.com/segmentio/encoding v0.5.4 h1:OW1VRern8Nw6ITAtwSZ7Idrl3MXCFwXHPgqESYfvNt0=
