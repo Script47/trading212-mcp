@@ -10,6 +10,7 @@ import (
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/credentials"
 	"trading212-mcp/internal/request"
+	"trading212-mcp/internal/trading212"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -33,7 +34,7 @@ type placeLimitInput struct {
 	TimeValidity TimeValidity `json:"timeValidity" jsonschema:"Expiration of the order. One of \"DAY\" or \"GOOD_TILL_CANCEL\""`
 }
 
-var PlaceLimit = mcpkit.Tool[placeLimitInput, *order]{
+var PlaceLimit = mcpkit.Tool[placeLimitInput, *trading212.Order]{
 	Def: &mcp.Tool{
 		Name:        "place-limit-order",
 		Description: `Place a limit order. Important: In this beta version, this endpoint is not idempotent. Sending the same request multiple times may result in duplicate orders.`,
@@ -42,7 +43,7 @@ var PlaceLimit = mcpkit.Tool[placeLimitInput, *order]{
 		expiry := inputSchema.Properties["timeValidity"]
 		expiry.Enum = []any{TimeValidityDay, TimeValidityGoodTillCancel}
 	},
-	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input placeLimitInput) (*mcp.CallToolResult, *order, error) {
+	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input placeLimitInput) (*mcp.CallToolResult, *trading212.Order, error) {
 		cfg, err := config.Load()
 
 		if err != nil {
@@ -63,7 +64,7 @@ var PlaceLimit = mcpkit.Tool[placeLimitInput, *order]{
 
 		body := bytes.NewBuffer(jsonBytes)
 
-		res, err := request.Send[order](ctx, request.Config{
+		res, err := request.Send[trading212.Order](ctx, request.Config{
 			Method: http.MethodPost,
 			URL:    cfg.BaseURL() + "/" + placeLimitEndpoint,
 			Body:   body,

@@ -6,22 +6,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 )
-
-type BasicAuth struct {
-	Username string
-	Password string
-}
-
-type Config struct {
-	Method    string
-	URL       string
-	Body      io.Reader
-	Headers   http.Header
-	BasicAuth *BasicAuth
-	Timeout   time.Duration
-}
 
 type HttpError struct {
 	StatusCode int    `json:"statusCode"`
@@ -29,8 +16,25 @@ type HttpError struct {
 }
 
 func (he HttpError) Error() string {
-	return he.Body
+	return fmt.Sprintf("http status code: %d, body: %s", he.StatusCode, he.Body)
 }
+
+type BasicAuth struct {
+	Username string
+	Password string
+}
+
+type Config struct {
+	Method      string
+	URL         string
+	Body        io.Reader
+	QueryParams url.Values
+	Headers     http.Header
+	BasicAuth   *BasicAuth
+	Timeout     time.Duration
+}
+
+var client = &http.Client{}
 
 func Send[Out any](ctx context.Context, cfg Config) (Out, error) {
 	var out Out
@@ -39,8 +43,17 @@ func Send[Out any](ctx context.Context, cfg Config) (Out, error) {
 		cfg.Timeout = time.Second * 5
 	}
 
-	client := &http.Client{Timeout: cfg.Timeout}
-	req, err := http.NewRequestWithContext(ctx, cfg.Method, cfg.URL, cfg.Body)
+	ctxWithTimeout, cancelFunc := context.WithTimeout(ctx, cfg.Timeout)
+
+	defer cancelFunc()
+
+	queryParams := ""
+
+	if cfg.QueryParams != nil && len(cfg.QueryParams) > 0 {
+		queryParams = "?" + cfg.QueryParams.Encode()
+	}
+
+	req, err := http.NewRequestWithContext(ctxWithTimeout, cfg.Method, cfg.URL+queryParams, cfg.Body)
 
 	if err != nil {
 		return out, err

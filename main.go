@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"trading212-mcp/internal/config"
+	"trading212-mcp/internal/history"
 	"trading212-mcp/internal/order"
 	"trading212-mcp/internal/portfolio"
 
@@ -32,6 +33,7 @@ func main() {
 			order.PlaceMarket,
 			order.PlaceLimit,
 			order.CancelPending,
+			history.GetOrders,
 		},
 	}
 

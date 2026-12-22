@@ -11,6 +11,7 @@ import (
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/credentials"
 	"trading212-mcp/internal/request"
+	"trading212-mcp/internal/trading212"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -28,7 +29,7 @@ type placeMarketInput struct {
 	ExtendedHours bool   `json:"extendedHours,omitempty" jsonschema:"If true, the order is eligible for execution outside regular trading hours."`
 }
 
-var PlaceMarket = mcpkit.Tool[placeMarketInput, *order]{
+var PlaceMarket = mcpkit.Tool[placeMarketInput, *trading212.Order]{
 	Def: &mcp.Tool{
 		Name:        "place-market-order",
 		Description: `Place a market order. Warning: Market orders can be subject to price slippage, where the final execution price may differ from the price at the time of order placement. Important: In this beta version, this endpoint is not idempotent. Sending the same request multiple times may result in duplicate orders.`,
@@ -37,7 +38,7 @@ var PlaceMarket = mcpkit.Tool[placeMarketInput, *order]{
 		extendedHours := inputSchema.Properties["extendedHours"]
 		extendedHours.Default = json.RawMessage(jsontext.False.String())
 	},
-	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input placeMarketInput) (*mcp.CallToolResult, *order, error) {
+	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input placeMarketInput) (*mcp.CallToolResult, *trading212.Order, error) {
 		cfg, err := config.Load()
 
 		if err != nil {
@@ -58,7 +59,7 @@ var PlaceMarket = mcpkit.Tool[placeMarketInput, *order]{
 
 		body := bytes.NewBuffer(jsonBytes)
 
-		res, err := request.Send[order](ctx, request.Config{
+		res, err := request.Send[trading212.Order](ctx, request.Config{
 			Method: http.MethodPost,
 			URL:    cfg.BaseURL() + "/" + placeMarketEndpoint,
 			Body:   body,

@@ -8,6 +8,7 @@ import (
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/credentials"
 	"trading212-mcp/internal/request"
+	"trading212-mcp/internal/trading212"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -21,7 +22,7 @@ const (
 
 type getAllPendingInput struct{}
 
-var GetAllPending = mcpkit.Tool[getAllPendingInput, []order]{
+var GetAllPending = mcpkit.Tool[getAllPendingInput, []trading212.Order]{
 	Def: &mcp.Tool{
 		Name:        "get-all-pending-orders",
 		Description: "Retrieves a list of all orders that are currently active (i.e., not yet filled, cancelled, or expired).",
@@ -30,7 +31,7 @@ var GetAllPending = mcpkit.Tool[getAllPendingInput, []order]{
 		outputSchema.Type = "array"
 		outputSchema.Types = nil
 	},
-	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input getAllPendingInput) (result *mcp.CallToolResult, output []order, _ error) {
+	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input getAllPendingInput) (result *mcp.CallToolResult, output []trading212.Order, _ error) {
 		cfg, err := config.Load()
 
 		if err != nil {
@@ -43,7 +44,7 @@ var GetAllPending = mcpkit.Tool[getAllPendingInput, []order]{
 			return nil, nil, fmt.Errorf("GetAllPending: %w", err)
 		}
 
-		orders, err := request.Send[[]order](ctx, request.Config{
+		orders, err := request.Send[[]trading212.Order](ctx, request.Config{
 			Method: http.MethodGet,
 			URL:    fmt.Sprintf("%s/%s", cfg.BaseURL(), getAllPendingEndpoint),
 			BasicAuth: &request.BasicAuth{
@@ -83,12 +84,12 @@ type getPendingInput struct {
 	Id int64 `json:"id" jsonschema:"The unique identifier of the order."`
 }
 
-var GetPending = mcpkit.Tool[getPendingInput, *order]{
+var GetPending = mcpkit.Tool[getPendingInput, *trading212.Order]{
 	Def: &mcp.Tool{
 		Name:        "get-pending-order",
 		Description: "Retrieves a single pending order using its unique numerical ID.",
 	},
-	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input getPendingInput) (result *mcp.CallToolResult, output *order, _ error) {
+	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input getPendingInput) (result *mcp.CallToolResult, output *trading212.Order, _ error) {
 		cfg, err := config.Load()
 
 		if err != nil {
@@ -101,7 +102,7 @@ var GetPending = mcpkit.Tool[getPendingInput, *order]{
 			return nil, nil, fmt.Errorf("GetPending: %w", err)
 		}
 
-		orderRes, err := request.Send[*order](ctx, request.Config{
+		orderRes, err := request.Send[*trading212.Order](ctx, request.Config{
 			Method: http.MethodGet,
 			URL:    fmt.Sprintf("%s/%s/%d", cfg.BaseURL(), getPendingEndpoint, input.Id),
 			BasicAuth: &request.BasicAuth{
