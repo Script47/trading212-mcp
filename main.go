@@ -27,7 +27,10 @@ func main() {
 		Tools: []mcpkit.Registrar{
 			config.Configure,
 			portfolio.Get,
+			order.GetAllPending,
+			order.GetPending,
 			order.PlaceMarket,
+			order.PlaceLimit,
 			order.CancelPending,
 		},
 	}

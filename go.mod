@@ -6,7 +6,7 @@ require (
 	github.com/danieljoos/wincred v1.2.3
 	github.com/google/jsonschema-go v0.4.4
 	github.com/modelcontextprotocol/go-sdk v1.9.1
-	github.com/script47/mcpkit v1.4.0
+	github.com/script47/mcpkit v1.4.1
 )
 
 require (

@@ -37,11 +37,12 @@ type accountSummary struct {
 }
 
 type position struct {
-	Instrument       trading212.Instrument `json:"instrument"`
-	Quantity         float64               `json:"quantity"`
-	CurrentPrice     float64               `json:"currentPrice"`
-	AveragePricePaid float64               `json:"averagePricePaid"`
-	WalletImpact     struct {
+	Instrument                  trading212.Instrument `json:"instrument"`
+	Quantity                    float64               `json:"quantity"`
+	CurrentPrice                float64               `json:"currentPrice"`
+	AveragePricePaid            float64               `json:"averagePricePaid"`
+	QuantityAvailableForTrading float64               `json:"quantityAvailableForTrading"`
+	WalletImpact                struct {
 		CurrentValue         float64 `json:"currentValue"`
 		TotalCost            float64 `json:"totalCost"`
 		UnrealizedProfitLoss float64 `json:"unrealizedProfitLoss"`
@@ -64,9 +65,6 @@ var Get = mcpkit.Tool[getInput, *portfolio]{
 		Description: "Get the account summary and positions.",
 	},
 	TransformSchema: func(inputSchema *jsonschema.Schema, outputSchema *jsonschema.Schema) {
-		outputSchema.Type = "object"
-		outputSchema.Types = nil
-
 		positions := outputSchema.Properties["positions"]
 		positions.Type = "array"
 		positions.Types = nil
