@@ -13,7 +13,7 @@ type Instrument struct {
 }
 
 type Order struct {
-	Id             int64      `json:"id"`
+	ID             int64      `json:"id"`
 	Type           string     `json:"type"`
 	Value          float64    `json:"value,omitzero"`
 	Quantity       float64    `json:"quantity"`

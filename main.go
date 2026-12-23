@@ -4,6 +4,7 @@ import (
 	"log"
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/history"
+	"trading212-mcp/internal/instruments"
 	"trading212-mcp/internal/order"
 	"trading212-mcp/internal/portfolio"
 	"trading212-mcp/internal/server"
@@ -32,6 +33,7 @@ func main() {
 			order.PlaceLimit,
 			order.CancelPending,
 			history.GetOrders,
+			instruments.Search,
 		},
 	}
 

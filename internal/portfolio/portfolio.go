@@ -92,7 +92,7 @@ var Get = mcpkit.Tool[getInput, *portfolio]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{
@@ -118,7 +118,7 @@ var Get = mcpkit.Tool[getInput, *portfolio]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{

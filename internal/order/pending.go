@@ -54,7 +54,7 @@ var GetAllPending = mcpkit.Tool[getAllPendingInput, []trading212.Order]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{
@@ -81,7 +81,7 @@ var GetAllPending = mcpkit.Tool[getAllPendingInput, []trading212.Order]{
 }
 
 type getPendingInput struct {
-	Id int64 `json:"id" jsonschema:"The unique identifier of the order."`
+	ID int64 `json:"id" jsonschema:"The unique identifier of the order."`
 }
 
 var GetPending = mcpkit.Tool[getPendingInput, *trading212.Order]{
@@ -104,7 +104,7 @@ var GetPending = mcpkit.Tool[getPendingInput, *trading212.Order]{
 
 		orderRes, err := request.Send[*trading212.Order](ctx, request.Config{
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("%s/%s/%d", cfg.BaseURL(), getPendingEndpoint, input.Id),
+			URL:    fmt.Sprintf("%s/%s/%d", cfg.BaseURL(), getPendingEndpoint, input.ID),
 			BasicAuth: &request.BasicAuth{
 				Username: creds.Username,
 				Password: creds.Password,
@@ -112,7 +112,7 @@ var GetPending = mcpkit.Tool[getPendingInput, *trading212.Order]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{

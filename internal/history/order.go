@@ -11,6 +11,7 @@ import (
 	"strings"
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/credentials"
+	"trading212-mcp/internal/instruments"
 	"trading212-mcp/internal/request"
 	"trading212-mcp/internal/trading212"
 
@@ -30,7 +31,7 @@ type getOrdersInput struct {
 }
 
 type fill struct {
-	Id            int64                   `json:"id"`
+	ID            int64                   `json:"id"`
 	Type          string                  `json:"type"`
 	Price         float64                 `json:"price"`
 	Quantity      float64                 `json:"quantity"`
@@ -58,7 +59,7 @@ type getOrdersOutput struct {
 var GetOrders = mcpkit.Tool[getOrdersInput, *getOrdersOutput]{
 	Def: &mcp.Tool{
 		Name:        "get-order-history",
-		Description: "Get the account's past orders, newest first. A result with a cursor has more pages: call again with that cursor and the same ticker and limit. A result without one is the last page. Limited to 20 calls a minute.",
+		Description: fmt.Sprintf("Get the account's past orders, newest first. To filter by instrument, find its ticker with %s. A result with a cursor has more pages: call again with that cursor and the same ticker and limit. A result without one is the last page. Limited to 20 calls a minute.", instruments.SearchInstrumentsToolName),
 	},
 	TransformSchema: func(inputSchema *jsonschema.Schema, outputSchema *jsonschema.Schema) {
 		inputSchema.Required = []string{}
@@ -113,7 +114,7 @@ var GetOrders = mcpkit.Tool[getOrdersInput, *getOrdersOutput]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{

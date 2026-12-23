@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"trading212-mcp/internal/config"
 	"trading212-mcp/internal/credentials"
+	"trading212-mcp/internal/instruments"
 	"trading212-mcp/internal/request"
 	"trading212-mcp/internal/trading212"
 
@@ -37,7 +38,7 @@ type placeLimitInput struct {
 var PlaceLimit = mcpkit.Tool[placeLimitInput, *trading212.Order]{
 	Def: &mcp.Tool{
 		Name:        "place-limit-order",
-		Description: `Place a limit order. Important: In this beta version, this endpoint is not idempotent. Sending the same request multiple times may result in duplicate orders.`,
+		Description: fmt.Sprintf("Place a limit order. Find the ticker with %s. Important: In this beta version, this endpoint is not idempotent. Sending the same request multiple times may result in duplicate orders.", instruments.SearchInstrumentsToolName),
 	},
 	TransformSchema: func(inputSchema *jsonschema.Schema, outputSchema *jsonschema.Schema) {
 		expiry := inputSchema.Properties["timeValidity"]
@@ -78,7 +79,7 @@ var PlaceLimit = mcpkit.Tool[placeLimitInput, *trading212.Order]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{
@@ -97,7 +98,7 @@ var PlaceLimit = mcpkit.Tool[placeLimitInput, *trading212.Order]{
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{
 				&mcp.TextContent{
-					Text: fmt.Sprintf("limit order placed with the ID: \"%d\"", res.Id),
+					Text: fmt.Sprintf("limit order placed with the ID: \"%d\"", res.ID),
 				},
 			},
 		}, &res, nil
