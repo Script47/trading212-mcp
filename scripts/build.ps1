@@ -19,7 +19,7 @@ try {
     $env:GOARCH = "amd64"
     $env:CGO_ENABLED = "0"
 
-    go build -trimpath -ldflags="-s -w -X main.version=$Version" `
+    go build -trimpath -ldflags="-s -w -X trading212-mcp/internal/server.Version=$Version" `
         -o (Join-Path $OutputDir "trading212-mcp.exe") .
 
     if ($LASTEXITCODE -ne 0) {

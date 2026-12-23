@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	configureToolName = "configure"
+	ConfigureToolName = "configure"
 )
 
 type configureInput struct {
@@ -26,7 +26,7 @@ type configureAnswer struct {
 var (
 	Configure = mcpkit.Tool[configureInput, *Configuration]{
 		Def: &mcp.Tool{
-			Name:        configureToolName,
+			Name:        ConfigureToolName,
 			Description: "Allow the user to set app config via elicitation.",
 		},
 		Handler: func(ctx context.Context, req *mcp.CallToolRequest, input configureInput) (*mcp.CallToolResult, *Configuration, error) {

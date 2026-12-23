@@ -20,7 +20,7 @@ const (
 )
 
 var (
-	ErrNotConfigured = fmt.Errorf("no user configuration found. Trigger the %q tool first and then try again", configureToolName)
+	ErrNotConfigured = fmt.Errorf("no user configuration found. Trigger the %q tool first and then try again", ConfigureToolName)
 	validAccounts    = []string{accountDemo}
 	baseURLsMap      = map[string]string{
 		accountDemo: trading212.DemoURL,
