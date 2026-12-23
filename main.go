@@ -6,13 +6,10 @@ import (
 	"trading212-mcp/internal/history"
 	"trading212-mcp/internal/order"
 	"trading212-mcp/internal/portfolio"
+	"trading212-mcp/internal/server"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/script47/mcpkit"
-)
-
-var (
-	version = "dev"
 )
 
 func main() {
@@ -20,12 +17,13 @@ func main() {
 		Server: mcpkit.ServerConfig{
 			Implementation: &mcp.Implementation{
 				Name:    "trading212-mcp",
-				Version: version,
+				Version: server.Version,
 			},
 			Options: &mcp.ServerOptions{},
 		},
 
 		Tools: []mcpkit.Registrar{
+			server.GetInfo,
 			config.Configure,
 			portfolio.Get,
 			order.GetAllPending,
