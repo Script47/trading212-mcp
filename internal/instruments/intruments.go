@@ -3,6 +3,7 @@ package instruments
 import (
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -76,7 +77,8 @@ type metadataFile struct {
 }
 
 type searchInstrumentsInput struct {
-	Query string `json:"query" jsonschema:"A symbol (AAPL), ticker (AAPL_US_EQ), or ISIN (US0378331005) to match exactly, or part of a name. Case-insensitive."`
+	Query      string `json:"query" jsonschema:"A symbol (AAPL), ticker (AAPL_US_EQ), or ISIN (US0378331005) to match exactly, or part of a name. Case-insensitive."`
+	ExactMatch bool   `json:"exactMatch,omitempty" jsonschema:"Only exact matches on symbol, ticker, or ISIN. Set it when the query is one of those."`
 }
 
 type searchInstrumentsOutput struct {
@@ -93,6 +95,23 @@ var Search = mcpkit.Tool[searchInstrumentsInput, *searchInstrumentsOutput]{
 	TransformSchema: func(inputSchema *jsonschema.Schema, outputSchema *jsonschema.Schema) {
 		query := inputSchema.Properties["query"]
 		query.MinLength = new(1)
+
+		exactMatch := inputSchema.Properties["exactMatch"]
+		exactMatch.Default = json.RawMessage(jsontext.False.String())
+
+		instr := outputSchema.Properties["instruments"]
+		instr.Type = "array"
+		instr.Types = nil
+
+		ex := instr.Items.Properties["exchange"]
+
+		ws := ex.Properties["workingSchedules"]
+		ws.Type = "array"
+		ws.Types = nil
+
+		te := ws.Items.Properties["timeEvents"]
+		te.Type = "array"
+		te.Types = nil
 	},
 	Handler: func(ctx context.Context, req *mcp.CallToolRequest, input searchInstrumentsInput) (*mcp.CallToolResult, *searchInstrumentsOutput, error) {
 		query := strings.ToLower(input.Query)
@@ -228,7 +247,7 @@ var Search = mcpkit.Tool[searchInstrumentsInput, *searchInstrumentsOutput]{
 		for _, inst := range instrFile.Data.Instruments {
 			if strings.ToLower(inst.ISIN) == query || strings.ToLower(inst.ShortName) == query || strings.ToLower(inst.Ticker) == query {
 				exactMatches = append(exactMatches, enrichOutput(inst, instrFile.Data.Exchanges))
-			} else if strings.Contains(strings.ToLower(inst.Name), query) {
+			} else if !input.ExactMatch && strings.Contains(strings.ToLower(inst.Name), query) {
 				partialMatches = append(partialMatches, enrichOutput(inst, instrFile.Data.Exchanges))
 			}
 		}

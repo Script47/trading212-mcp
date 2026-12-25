@@ -23,7 +23,7 @@ type getServerInfoOutput struct {
 var GetInfo = mcpkit.Tool[getServerInfoInput, *getServerInfoOutput]{
 	Def: &mcp.Tool{
 		Name:        "get-server-info",
-		Description: fmt.Sprintf("Get the user configuration and MCP server version. If %q has not been run %q will be omitted. %q is in pence.", config.ConfigureToolName, "configuration", "configuration.spend_limit_amount"),
+		Description: fmt.Sprintf("Get the user configuration and MCP server version. If %q has not been run %q will be omitted. %q is in pence.", config.ConfigureToolName, "configuration", "configuration.spendLimitAmount"),
 	},
 	Handler: func(_ context.Context, req *mcp.CallToolRequest, input getServerInfoInput) (result *mcp.CallToolResult, output *getServerInfoOutput, _ error) {
 		cfg, err := config.Load()
