@@ -18,11 +18,11 @@ const (
 )
 
 type cancelPendingInput struct {
-	Id int64 `json:"id" jsonschema:"The unique identifier of the order."`
+	ID int64 `json:"id" jsonschema:"The unique identifier of the order."`
 }
 
 type cancelPendingOutput struct {
-	Id int64 `json:"id" jsonschema:"The unique identifier of the order."`
+	ID int64 `json:"id" jsonschema:"The unique identifier of the order."`
 }
 
 var CancelPending = mcpkit.Tool[cancelPendingInput, *cancelPendingOutput]{
@@ -45,7 +45,7 @@ var CancelPending = mcpkit.Tool[cancelPendingInput, *cancelPendingOutput]{
 
 		_, err = request.Send[any](ctx, request.Config{
 			Method: http.MethodDelete,
-			URL:    fmt.Sprintf("%s/%s/%d", cfg.BaseURL(), cancelPendingOrderEndpoint, input.Id),
+			URL:    fmt.Sprintf("%s/%s/%d", cfg.BaseURL(), cancelPendingOrderEndpoint, input.ID),
 			BasicAuth: &request.BasicAuth{
 				Username: creds.Username,
 				Password: creds.Password,
@@ -53,7 +53,7 @@ var CancelPending = mcpkit.Tool[cancelPendingInput, *cancelPendingOutput]{
 		})
 
 		if err != nil {
-			httpError, found := errors.AsType[request.HttpError](err)
+			httpError, found := errors.AsType[request.HTTPError](err)
 
 			if found {
 				return &mcp.CallToolResult{
@@ -70,7 +70,7 @@ var CancelPending = mcpkit.Tool[cancelPendingInput, *cancelPendingOutput]{
 		}
 
 		return nil, &cancelPendingOutput{
-			Id: input.Id,
+			ID: input.ID,
 		}, nil
 	},
 }

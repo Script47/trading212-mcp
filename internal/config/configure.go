@@ -20,7 +20,7 @@ type configureInput struct {
 
 type configureAnswer struct {
 	Configuration
-	SpendLimitAmount float64 `json:"spend_limit_amount"`
+	SpendLimitAmount float64 `json:"spendLimitAmount"`
 }
 
 var (
@@ -60,7 +60,7 @@ var (
 						Required: true,
 					},
 					{
-						Name: "spend_limit_amount",
+						Name: "spendLimitAmount",
 						Def: elicit.Float{
 							Title:       "Spend Limit",
 							Description: "The maximum spend limit.",
@@ -71,7 +71,7 @@ var (
 						Required: true,
 					},
 					{
-						Name: "spend_limit_enabled",
+						Name: "spendLimitEnabled",
 						Def: elicit.Boolean{
 							Title:   "Enable Spend Limit",
 							Default: cfg.SpendLimitEnabled,

@@ -10,12 +10,12 @@ import (
 	"time"
 )
 
-type HttpError struct {
+type HTTPError struct {
 	StatusCode int    `json:"statusCode"`
 	Body       string `json:"body"`
 }
 
-func (he HttpError) Error() string {
+func (he HTTPError) Error() string {
 	return fmt.Sprintf("http status code: %d, body: %s", he.StatusCode, he.Body)
 }
 
@@ -82,7 +82,7 @@ func Send[Out any](ctx context.Context, cfg Config) (Out, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return out, HttpError{
+		return out, HTTPError{
 			StatusCode: resp.StatusCode,
 			Body:       string(body),
 		}
