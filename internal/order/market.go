@@ -24,10 +24,9 @@ const (
 )
 
 type placeMarketInput struct {
-	Quantity float64 `json:"quantity" jsonschema:"To place a buy order, use a positive quantity. To place a sell order, use a negative quantity."`
-	// Get from the /instruments endpoint
-	Ticker        string `json:"ticker" jsonschema:"Unique instrument identifier e.g. AAPL_US_EQ."`
-	ExtendedHours bool   `json:"extendedHours,omitempty" jsonschema:"If true, the order is eligible for execution outside regular trading hours."`
+	Quantity      float64 `json:"quantity" jsonschema:"To place a buy order, use a positive quantity. To place a sell order, use a negative quantity."`
+	Ticker        string  `json:"ticker" jsonschema:"Unique instrument identifier e.g. AAPL_US_EQ."`
+	ExtendedHours bool    `json:"extendedHours,omitempty" jsonschema:"If true, the order is eligible for execution outside regular trading hours."`
 }
 
 var PlaceMarket = mcpkit.Tool[placeMarketInput, *trading212.Order]{

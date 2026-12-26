@@ -31,6 +31,8 @@ func main() {
 			order.GetPending,
 			order.PlaceMarket,
 			order.PlaceLimit,
+			order.PlaceStop,
+			order.PlaceStopLimit,
 			order.CancelPending,
 			history.GetOrders,
 			instruments.Search,
