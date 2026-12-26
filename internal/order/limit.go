@@ -28,9 +28,8 @@ const (
 )
 
 type placeLimitInput struct {
-	LimitPrice float64 `json:"limitPrice"`
-	Quantity   float64 `json:"quantity" jsonschema:"To place a buy order, use a positive quantity. To place a sell order, use a negative quantity."`
-	// Get from the /instruments endpoint
+	LimitPrice   float64      `json:"limitPrice"`
+	Quantity     float64      `json:"quantity" jsonschema:"To place a buy order, use a positive quantity. To place a sell order, use a negative quantity."`
 	Ticker       string       `json:"ticker" jsonschema:"Unique instrument identifier e.g. AAPL_US_EQ"`
 	TimeValidity TimeValidity `json:"timeValidity" jsonschema:"Expiration of the order. One of \"DAY\" or \"GOOD_TILL_CANCEL\""`
 }
